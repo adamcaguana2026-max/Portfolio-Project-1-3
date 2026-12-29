@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Ember & Oak — a wood-fired dining web concept built with HTML, CSS, and vanilla JavaScript.">
+  <title>Ember &amp; Oak | Wood-Fired Dining</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="favicon.ico">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="script.js" defer></script>
+</head>
+<body>
+
+  <!-- Portfolio Concept Banner -->
+  <div class="portfolio-banner">
+    <span><strong>Portfolio Concept:</strong> Ember &amp; Oak &bull; HTML5, CSS3 &amp; Vanilla JS</span>
+    <button type="button" id="case-study-btn" class="banner-link">View Build Notes</button>
+  </div>
+
+  <!-- Navigation Bar -->
+  <header class="navbar">
+    <div class="logo">
+      <a href="#home">EMBER &amp; OAK</a>
+    </div>
+
+    <button type="button" class="mobile-toggle" id="mobile-toggle" aria-label="Toggle navigation">
+      <i data-lucide="menu"></i>
+    </button>
+
+    <nav class="nav-links" id="nav-links">
+      <ul>
+        <li><a href="#home">Home</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#menu">Menu</a></li>
+        <li><a href="#reviews">Reviews</a></li>
+        <li><a href="#reservations">Reservations</a></li>
+        <li><a href="#private-dining">Private Dining</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </nav>
+
+    <div class="nav-cta">
+      <a href="#reservations" class="btn-primary">Reserve a Table</a>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero">
+      <div class="hero-content">
+        <span class="subtitle">Wood-Fired American Cuisine</span>
+        <h1 class="hero-title">Savor Life’s<br>Finest Moments</h1>
+        <p class="hero-description">
+          At Ember &amp; Oak, we blend open-hearth cooking with modern culinary artistry. 
+          Every dish is crafted over seasoned oak embers using the finest ingredients 
+          for an unforgettable dining experience.
+        </p>
+
+        <div class="hero-actions">
+          <a href="#menu" class="btn-primary">View Menu</a>
+          <button type="button" class="btn-video" id="watch-story-btn">
+            Watch Our Story
+            <span class="play-icon">&#9658;</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="hero-image">
+        <img 
+          src="https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=1200&q=80" 
+          alt="Wood-fired steak plated at Ember and Oak"
+        >
+      </div>
+    </section>
+
+    <!-- Bottom Features Strip -->
+    <section class="features-bar">
+      <div class="feature-item">
+        <div class="feature-icon"><i data-lucide="sprout"></i></div>
+        <div class="feature-text">
+          <h3>Locally Sourced</h3>
+          <p>We use the freshest local ingredients in every dish.</p>
+        </div>
+      </div>
+
+      <div class="feature-item">
+        <div class="feature-icon"><i data-lucide="flame"></i></div>
+        <div class="feature-text">
+          <h3>Open-Hearth Artistry</h3>
+          <p>Our chefs craft each plate over live oak with precision.</p>
+        </div>
+      </div>
+
+      <div class="feature-item">
+        <div class="feature-icon"><i data-lucide="wine"></i></div>
+        <div class="feature-text">
+          <h3>Finest Selections</h3>
+          <p>An exceptional selection of pairings to complement your meal.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="page-section">
+      <span class="subtitle">Our Craft</span>
+      <h2 class="section-title">About Ember &amp; Oak</h2>
+      <p class="section-copy">
+        Every service starts with seasoned white oak and cast iron. We keep the menu focused on
+        wood-fired cuts, charred vegetables, and sauces built from scratch.
+      </p>
+    </section>
+
+    <!-- Menu Section -->
+    <section id="menu" class="page-section">
+      <span class="subtitle">From The Hearth</span>
+      <h2 class="section-title">Signature Menu</h2>
+      <div class="menu-grid">
+        <div class="menu-card">
+          <img
+            class="menu-img"
+            src="https://images.unsplash.com/photo-1558030006-450675393462?auto=format&fit=crop&w=800&q=80"
+            alt="Oak-Fired Ribeye steak"
+          >
+          <h3>Oak-Fired Ribeye</h3>
+          <p>Bone-in cut seared over live embers with rosemary butter.</p>
+          <span class="price">$58</span>
+        </div>
+
+        <div class="menu-card">
+          <img
+            class="menu-img"
+            src="https://images.unsplash.com/photo-1598103442097-8b74394b95c6?auto=format&fit=crop&w=800&q=80"
+            alt="Charred Half Chicken"
+          >
+          <h3>Charred Half Chicken</h3>
+          <p>Brined overnight, roasted over oak with lemon herb oil.</p>
+          <span class="price">$34</span>
+        </div>
+
+        <div class="menu-card">
+          <img
+            class="menu-img"
+            src="https://images.unsplash.com/photo-1541592106381-b31e9677c0e5?auto=format&fit=crop&w=800&q=80"
+            alt="Smoked Bone Marrow and sourdough"
+          >
+          <h3>Crispy dashed sea-salted fries</h3>
+          <p>Sea salted, perfect crisp and golden flavor.</p>
+          <span class="price">$22</span>
+        </div>
+      </div>
+    </section>
+
+       <!-- Reviews Section -->
+    <section id="reviews" class="page-section">
+      <span class="subtitle">Guest Reviews</span>
+      <h2 class="section-title">Rated 5 Stars</h2>
+      <div class="reviews-grid">
+        <div class="review-card">
+          <div class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+          <p class="review-text">
+            "Best ribeye I've ever had. You can actually taste the oak smoke in every bite, and the
+            lighting inside feels like a movie."
+          </p>
+          <div class="reviewer-row">
+            <img
+              class="reviewer-avatar"
+              src="https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&crop=faces&w=240&q=85"
+              alt="Portrait of Marcus T."
+            >
+            <span class="reviewer">&mdash; Marcus T.</span>
+          </div>
+        </div>
+
+        <div class="review-card">
+          <div class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+          <p class="review-text">
+            "Booked the Oak Room for my dad's birthday and everyone was blown away. Zero misses from
+            the sourdough starter to the half chicken."
+          </p>
+          <div class="reviewer-row">
+            <img
+              class="reviewer-avatar"
+              src="https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?auto=format&fit=crop&crop=faces&w=240&q=85"
+              alt="Portrait of Elena R."
+            >
+            <span class="reviewer">&mdash; Elena R.</span>
+          </div>
+        </div>
+
+        <div class="review-card">
+          <div class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+          <p class="review-text">
+            "Sat at the Chef Counter and watched them cook right over live fire. Easily my new
+            favorite spot in town."
+          </p>
+          <div class="reviewer-row">
+            <img
+              class="reviewer-avatar"
+              src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&crop=faces&w=240&q=85"
+              alt="Portrait of Devon K."
+            >
+            <span class="reviewer">&mdash; Devon K.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- Reservations Section -->
+    <section id="reservations" class="page-section">
+      <span class="subtitle">Book A Table</span>
+      <h2 class="section-title">Reservations</h2>
+      <form id="page-reserve-form" class="inline-form">
+        <input type="text" id="page-guest-name" placeholder="Your name" required>
+        <input type="number" id="page-guest-count" min="1" max="12" value="2" required>
+        <select id="page-guest-time">
+          <option>5:00 PM — Early Bird</option>
+          <option>6:30 PM — Hearth Table</option>
+          <option>7:45 PM — Chef Counter</option>
+          <option>9:00 PM — Late Ember</option>
+          <option>11:00 PM — Lights out</option>
+        </select>
+        <button type="submit" class="btn-primary">Lock In Table</button>
+      </form>
+      <p id="page-reserve-status" class="form-status"></p>
+      <div id="saved-reservations" class="saved-reservations"></div>
+    </section>
+
+    <!-- Private Dining Section -->
+    <section id="private-dining" class="page-section">
+      <span class="subtitle">Events &amp; Buyouts</span>
+      <h2 class="section-title">Private Dining</h2>
+      <p class="section-copy">
+        The Oak Room seats up to 24 guests for birthdays, team dinners, and tasting nights with a
+        custom wood-fired course lineup.
+      </p>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="page-section">
+      <span class="subtitle">Visit Us</span>
+      <h2 class="section-title">Contact</h2>
+      <p class="section-copy">
+        412 Hearthstone Ave &bull; Open Tue–Sun, 5:00 PM – 10:30 PM &bull; hello@emberandoak.example
+      </p>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a href="#home" class="footer-logo">EMBER &amp; OAK</a>
+        <p>Open-hearth wood-fired dining crafted over seasoned white oak.</p>
+      </div>
+
+      <div class="footer-col">
+        <h4>Explore</h4>
+        <ul>
+          <li><a href="#home">Home</a></li>
+          <li><a href="#about">About</a></li>
+          <li><a href="#menu">Menu</a></li>
+          <li><a href="#reviews">Reviews</a></li>
+          <li><a href="#reservations">Reservations</a></li>
+          <li><a href="#private-dining">Private Dining</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Hours &amp; Location</h4>
+        <p>412 Hearthstone Ave</p>
+        <p>Tue–Sun: 5:00 PM – 10:30 PM</p>
+        <p>Mon: Closed</p>
+        <p>hello@emberandoak.example</p>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p>&copy; 2026 Ember &amp; Oak. Fictional concept built by Adam.</p>
+      <a href="#home" class="back-to-top">Back to Top &uarr;</a>
+    </div>
+  </footer>
+
+  <script>lucide.createIcons();</script>
+</body>
+</html>
