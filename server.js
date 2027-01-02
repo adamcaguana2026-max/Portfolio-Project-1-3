@@ -1,11 +1,93 @@
-
+require('dotenv').config();
 const express = require('express');
-
+const { Pool } = require('pg');
 const app = express();
+const pool = new Pool({
+  connectionString: process.env.DATABASE_URL,
+  ssl: {
+    rejectUnauthorized: false
+  }
+});
+pool.query('SELECT NOW()')
+  .then(() => console.log('Connected to Neon PostgreSQL!'))
+  .catch((error) => console.error('Neon connection error:', error.message));
 
 app.use(express.json());
 app.use(express.static(__dirname));
+// Create a reservation in Neon (maximum 5 per time slot)
+app.post('/api/reservations', async (req, res) => {
+  const { name, guests, time } = req.body || {};
+  const guestCount = Number(guests);
 
+  if (
+    !name ||
+    !name.trim() ||
+    !Number.isInteger(guestCount) ||
+    guestCount < 1 ||
+    guestCount > 12 ||
+    !time ||
+    !time.trim()
+  ) {
+    return res.status(400).json({
+      error: 'Please provide a valid name, guest count, and time.'
+    });
+  }
+
+  let client;
+
+  try {
+    client = await pool.connect();
+
+    await client.query('BEGIN');
+
+    // Prevent simultaneous bookings from exceeding the limit
+    await client.query(
+      'SELECT pg_advisory_xact_lock(hashtext($1)::bigint)',
+      [time]
+    );
+
+    const result = await client.query(
+      'SELECT COUNT(*)::int AS count FROM reservations WHERE res_time = $1',
+      [time]
+    );
+
+    if (result.rows[0].count >= 5) {
+      await client.query('ROLLBACK');
+
+      return res.status(409).json({
+        error: 'Sorry, this time slot is fully booked.'
+      });
+    }
+
+    const reservation = await client.query(
+      `INSERT INTO reservations (guest_name, guests, res_time)
+       VALUES ($1, $2, $3)
+       RETURNING id, guest_name, guests, res_time, created_at`,
+      [name.trim(), guestCount, time.trim()]
+    );
+
+    await client.query('COMMIT');
+
+    return res.status(201).json({
+      ok: true,
+      reservation: reservation.rows[0]
+    });
+
+  } catch (error) {
+    if (client) {
+      await client.query('ROLLBACK').catch(() => {});
+    }
+
+    console.error('Reservation database error:', error.message);
+
+    return res.status(500).json({
+      error: 'Could not save your reservation. Please try again.'
+    });
+
+  } finally {
+    if (client) client.release();
+  }
+});
 app.post('/api/table-reminder', async (req, res) => {
   const { email, reservation } = req.body || {};
 

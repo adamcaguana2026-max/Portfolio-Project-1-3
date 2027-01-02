@@ -38,12 +38,51 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   function saveBooking(name, guests, time) {
-    const bookings = getBookings();
-    bookings.unshift({ name: name, guests: guests, time: time });
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(bookings.slice(0, 5)));
-    renderBookings();
+  const bookings = getBookings();
+  bookings.unshift({ name: name, guests: guests, time: time });
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(bookings.slice(0, 5)));
+  renderBookings();
+}
+async function createBooking(name, guests, time) {
+  const response = await fetch('/api/reservations', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      name: name,
+      guests: guests,
+      time: time
+    })
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.error || 'Could not reserve your table.');
   }
 
+  const saved = data.reservation;
+
+  const booking = {
+    id: saved.id,
+    name: saved.guest_name,
+    guests: saved.guests,
+    time: saved.res_time
+  };
+
+  const bookings = getBookings();
+  bookings.unshift(booking);
+
+  localStorage.setItem(
+    STORAGE_KEY,
+    JSON.stringify(bookings.slice(0, 5))
+  );
+
+  renderBookings();
+
+  return booking;
+}
   function renderBookings() {
     if (!savedContainer) return;
     const bookings = getBookings();
@@ -116,11 +155,13 @@ document.addEventListener('DOMContentLoaded', function () {
 
     const reserveForm = document.getElementById('reserve-form');
     if (reserveForm) {
-      reserveForm.addEventListener('submit', function (event) {
+      reserveForm.addEventListener('submit', async function (event) {
         event.preventDefault();
         const name = document.getElementById('guest-name').value.trim();
         const time = document.getElementById('guest-time').value;
-        saveBooking(name, 2, time);
+        await createBooking(name, 2, time);
+
+
         document.getElementById('reserve-confirm').textContent =
           'Table locked in for ' + name + ' at ' + time + ' (saved below).';
         reserveForm.reset();
@@ -128,7 +169,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   }
 
-  function closeModal() {
+ function closeModal() {
     modal.style.display = 'none';
   }
 
@@ -196,12 +237,12 @@ document.addEventListener('DOMContentLoaded', function () {
   // 8. Inline reservation form on the page
   const pageReserveForm = document.getElementById('page-reserve-form');
   if (pageReserveForm) {
-    pageReserveForm.addEventListener('submit', function (event) {
+    pageReserveForm.addEventListener('submit', async function (event) {
       event.preventDefault();
       const name = document.getElementById('page-guest-name').value.trim();
       const guests = document.getElementById('page-guest-count').value;
       const time = document.getElementById('page-guest-time').value;
-      saveBooking(name, guests, time);
+      await createBooking(name, guests, time);
       document.getElementById('page-reserve-status').textContent =
         'Table for ' + guests + ' locked in for ' + name + ' (' + time + ').';
       pageReserveForm.reset();
