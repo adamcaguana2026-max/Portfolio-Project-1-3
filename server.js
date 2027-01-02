@@ -14,6 +14,29 @@ pool.query('SELECT NOW()')
 
 app.use(express.json());
 app.use(express.static(__dirname));
+// Get shared reservation availability without exposing guest details
+app.get('/api/reservations/availability', async (req, res) => {
+  try {
+    const result = await pool.query(`
+      SELECT res_time, COUNT(*)::int AS count
+      FROM reservations
+      GROUP BY res_time
+      ORDER BY res_time ASC
+    `);
+
+    return res.json({
+      ok: true,
+      availability: result.rows
+    });
+
+  } catch (error) {
+    console.error('Availability fetch error:', error.message);
+
+    return res.status(500).json({
+      error: 'Could not load reservation availability.'
+    });
+  }
+});
 // Create a reservation in Neon (maximum 5 per time slot)
 app.post('/api/reservations', async (req, res) => {
   const { name, guests, time } = req.body || {};

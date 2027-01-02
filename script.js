@@ -26,6 +26,8 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   // 3. Saved reservations helper (persists across page reloads)
+  
+  // 3. Saved reservations helper
   const STORAGE_KEY = 'ember_oak_reservations';
   const savedContainer = document.getElementById('saved-reservations');
 
@@ -38,81 +40,86 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   function saveBooking(name, guests, time) {
-  const bookings = getBookings();
-  bookings.unshift({ name: name, guests: guests, time: time });
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(bookings.slice(0, 5)));
-  renderBookings();
-}
-async function createBooking(name, guests, time) {
-  const response = await fetch('/api/reservations', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json'
-    },
-    body: JSON.stringify({
-      name: name,
-      guests: guests,
-      time: time
-    })
-  });
-
-  const data = await response.json();
-
-  if (!response.ok) {
-    throw new Error(data.error || 'Could not reserve your table.');
+    const bookings = getBookings();
+    bookings.unshift({ name, guests, time });
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(bookings.slice(0, 5)));
+    renderBookings();
   }
 
-  const saved = data.reservation;
-
-  const booking = {
-    id: saved.id,
-    name: saved.guest_name,
-    guests: saved.guests,
-    time: saved.res_time
-  };
-
-  const bookings = getBookings();
-  bookings.unshift(booking);
-
-  localStorage.setItem(
-    STORAGE_KEY,
-    JSON.stringify(bookings.slice(0, 5))
-  );
-
-  renderBookings();
-
-  return booking;
-}
-  function renderBookings() {
+  async function loadAvailability() {
     if (!savedContainer) return;
-    const bookings = getBookings();
-    if (bookings.length === 0) {
-      savedContainer.innerHTML = '';
-      return;
-    }
 
-    let html = '';
-    for (let i = 0; i < bookings.length; i++) {
-      const b = bookings[i];
-      html += `
-        <div class="saved-item">
-          <span><strong>${b.name}</strong> &bull; Party of ${b.guests} &bull; ${b.time}</span>
-          <button type="button" class="clear-btn" data-index="${i}">Remove</button>
-        </div>
+    try {
+      const response = await fetch('/api/reservations/availability');
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Could not load availability.');
+      }
+
+      const times = [
+        '5:00 PM — Early Bird',
+        '6:30 PM — Hearth Table',
+        '7:45 PM — Chef Counter',
+        '9:00 PM — Late Ember',
+        '11:00 PM — Lights out'
+      ];
+
+      savedContainer.innerHTML = `
+        <h3>Live Table Availability</h3>
+        ${times.map(time => {
+          const slot = data.availability.find(item => item.res_time === time);
+          const count = slot ? Number(slot.count) : 0;
+
+          return `
+            <div class="saved-item">
+              <span>${time}</span>
+              <strong>${count}/5 booked</strong>
+            </div>
+          `;
+        }).join('')}
       `;
+    } catch (error) {
+      savedContainer.textContent = 'Availability is temporarily unavailable.';
+      console.error('Availability error:', error);
     }
-    savedContainer.innerHTML = html;
+  }
 
-    const removeButtons = savedContainer.querySelectorAll('.clear-btn');
-    for (let i = 0; i < removeButtons.length; i++) {
-      removeButtons[i].addEventListener('click', function () {
-        const idx = parseInt(this.getAttribute('data-index'), 10);
-        const current = getBookings();
-        current.splice(idx, 1);
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(current));
-        renderBookings();
-      });
+  async function createBooking(name, guests, time) {
+    const response = await fetch('/api/reservations', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, guests, time })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || 'Could not reserve your table.');
     }
+
+    const saved = data.reservation;
+    const booking = {
+      id: saved.id,
+      name: saved.guest_name,
+      guests: saved.guests,
+      time: saved.res_time
+    };
+
+    const bookings = getBookings();
+    bookings.unshift(booking);
+
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify(bookings.slice(0, 5))
+    );
+
+    renderBookings();
+    return booking;
+  }
+
+  function renderBookings() {
+    loadAvailability();
   }
 
   renderBookings();
@@ -148,26 +155,39 @@ async function createBooking(name, guests, time) {
   const closeModalBtn = document.getElementById('close-modal');
 
   function openModal(title, text, extraHtml) {
-    modalTitle.textContent = title;
-    modalText.textContent = text;
-    modalExtra.innerHTML = extraHtml || '';
-    modal.style.display = 'flex';
+  modalTitle.textContent = title;
+  modalText.textContent = text;
+  modalExtra.innerHTML = extraHtml || '';
+  modal.style.display = 'flex';
 
-    const reserveForm = document.getElementById('reserve-form');
-    if (reserveForm) {
-      reserveForm.addEventListener('submit', async function (event) {
-        event.preventDefault();
-        const name = document.getElementById('guest-name').value.trim();
-        const time = document.getElementById('guest-time').value;
+  const reserveForm = document.getElementById('reserve-form');
+
+  if (reserveForm) {
+    reserveForm.addEventListener('submit', async function (event) {
+      event.preventDefault();
+
+      const name = document.getElementById('guest-name').value.trim();
+      const time = document.getElementById('guest-time').value;
+      const confirmMessage = document.getElementById('reserve-confirm');
+
+      confirmMessage.textContent = 'Submitting reservation...';
+
+      try {
         await createBooking(name, 2, time);
 
+        confirmMessage.textContent =
+          'Table locked in for ' + name + ' at ' + time + '!';
 
-        document.getElementById('reserve-confirm').textContent =
-          'Table locked in for ' + name + ' at ' + time + ' (saved below).';
         reserveForm.reset();
-      });
-    }
+
+      } catch (error) {
+        confirmMessage.textContent =
+          error.message || 'Could not reserve your table. Please try again.';
+      }
+    });
   }
+}
+    
 
  function closeModal() {
     modal.style.display = 'none';
@@ -235,19 +255,35 @@ async function createBooking(name, guests, time) {
   }
 
   // 8. Inline reservation form on the page
-  const pageReserveForm = document.getElementById('page-reserve-form');
-  if (pageReserveForm) {
-    pageReserveForm.addEventListener('submit', async function (event) {
-      event.preventDefault();
-      const name = document.getElementById('page-guest-name').value.trim();
-      const guests = document.getElementById('page-guest-count').value;
-      const time = document.getElementById('page-guest-time').value;
+  
+const pageReserveForm = document.getElementById('page-reserve-form');
+
+if (pageReserveForm) {
+  pageReserveForm.addEventListener('submit', async function (event) {
+    event.preventDefault();
+
+    const name = document.getElementById('page-guest-name').value.trim();
+    const guests = document.getElementById('page-guest-count').value;
+    const time = document.getElementById('page-guest-time').value;
+    const status = document.getElementById('page-reserve-status');
+
+    status.textContent = 'Submitting reservation...';
+
+    try {
       await createBooking(name, guests, time);
-      document.getElementById('page-reserve-status').textContent =
+
+      status.textContent =
         'Table for ' + guests + ' locked in for ' + name + ' (' + time + ').';
+
       pageReserveForm.reset();
-    });
-  }
+
+    } catch (error) {
+      status.textContent =
+        error.message || 'Could not reserve your table. Please try again.';
+    }
+  });
+}
+
 
   // 9. Smooth transition on load/refresh for top hero image only
   const heroImg = document.querySelector('.hero-image img');
